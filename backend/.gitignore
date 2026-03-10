@@ -1,0 +1,27 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+
+# Variáveis de ambiente (contém senha do banco)
+.env
+.env.local
+.env.*.local
+
+# Logs e cache
+*.log
+npm-debug.log*
+.npm
+.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal

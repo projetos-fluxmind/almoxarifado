@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ProductCategory {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  parentId  String?
+  parent    ProductCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children  ProductCategory[] @relation("CategoryHierarchy")
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id            String    @id @default(uuid())
+  sku           String    @unique
+  name          String
+  description   String?
+  categoryId    String?
+  category      ProductCategory? @relation(fields: [categoryId], references: [id])
+  unit          String
+  reorderPoint  Decimal   @default(0) @db.Decimal(18, 4)
+  minStock      Decimal   @default(0) @db.Decimal(18, 4)
+  maxStock      Decimal   @default(0) @db.Decimal(18, 4)
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  inventoryItems InventoryItem[]
+  stockMovements StockMovement[]
+  purchaseOrderLines PurchaseOrderLine[]
+}
+
+model WarehouseLocation {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  type           String   @default("WAREHOUSE") // WAREHOUSE | BRANCH | CELL | SHELF
+  parentId       String?
+  parent         WarehouseLocation? @relation("LocationHierarchy", fields: [parentId], references: [id])
+  children       WarehouseLocation[] @relation("LocationHierarchy")
+  inventoryItems InventoryItem[]
+  stockMovementsFrom StockMovement[] @relation("MovementFrom")
+  stockMovementsTo   StockMovement[] @relation("MovementTo")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model InventoryItem {
+  id         String   @id @default(uuid())
+  productId  String
+  locationId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location   WarehouseLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  quantity   Decimal  @db.Decimal(18, 4)
+  unitCost   Decimal  @default(0) @db.Decimal(18, 4)
+  version    Int      @default(0)
+  updatedAt  DateTime @updatedAt
+  @@unique([productId, locationId])
+}
+
+model StockMovement {
+  id             String   @id @default(uuid())
+  type           String
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id])
+  locationIdFrom String?
+  locationIdTo   String?
+  locationFrom   WarehouseLocation? @relation("MovementFrom", fields: [locationIdFrom], references: [id])
+  locationTo     WarehouseLocation? @relation("MovementTo", fields: [locationIdTo], references: [id])
+  quantity       Decimal  @db.Decimal(18, 4)
+  unit           String
+  reason         String
+  reference      String?
+  userId         String?
+  createdAt      DateTime @default(now())
+}
+
+model Supplier {
+  id             String   @id @default(uuid())
+  name           String
+  document       String?
+  contact        String?
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  purchaseOrders PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id         String   @id @default(uuid())
+  number     String   @unique
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  status     String   @default("DRAFT") // DRAFT | SENT | PARTIALLY_RECEIVED | RECEIVED | CANCELLED
+  orderedAt  DateTime @default(now())
+  expectedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  lines      PurchaseOrderLine[]
+}
+
+model PurchaseOrderLine {
+  id                String   @id @default(uuid())
+  purchaseOrderId   String
+  purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id])
+  quantity          Decimal  @db.Decimal(18, 4)
+  unitPrice         Decimal  @db.Decimal(18, 4)
+  quantityReceived  Decimal  @default(0) @db.Decimal(18, 4)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}

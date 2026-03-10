@@ -1,0 +1,21 @@
+# Variáveis de ambiente (nunca commitar senhas)
+.env
+.env.local
+.env.*.local
+
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+.next/
+out/
+
+# Logs e cache
+*.log
+.cache
+
+# IDE
+.idea/
+.vscode/

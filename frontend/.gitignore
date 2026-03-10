@@ -1,0 +1,26 @@
+# Dependências
+node_modules/
+
+# Build e cache Next.js
+.next/
+out/
+build/
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs e cache
+*.log
+npm-debug.log*
+.npm
+.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
